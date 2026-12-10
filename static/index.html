@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Transporte Circular IoT – Januária (MG)</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>Transporte Circular IoT – Januária (MG)</h1>
+      <small>Monitoramento IoT em camadas (IoT-OSRM) • Inteligência distribuída e eventos</small>
+    </div>
+
+    <nav class="tabs" aria-label="Perfis de acesso">
+      <button class="tab-btn active" data-tab="passageiro">Passageiro</button>
+      <button class="tab-btn" data-tab="gestor">Gestor e Métricas</button>
+      <button class="tab-btn" data-tab="motorista">Motorista</button>
+      <a class="tab-btn tab-link-ext" href="/mobile" target="_blank" rel="noopener">Nó Celular ↗</a>
+    </nav>
+
+    <div class="status-pill">
+      <span id="ws-dot" class="dot"></span>
+      <span id="ws-status">Conectando...</span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- COLUNA ESQUERDA: MAPA DO IFNMG CAMPUS JANUÁRIA -->
+    <section class="card">
+      <div class="map-toolbar">
+        <div>
+          <strong>Januária (MG) – Rota Urbana Circular</strong>
+          <small id="calib-hint" class="calib-hint hidden">
+            Modo calibração ativo: arraste os marcadores (P1–P8) até os pontos reais e salve.
+          </small>
+        </div>
+        <div class="map-toolbar-actions">
+          <button id="btn-layer" class="btn small">Mapa de ruas</button>
+          <button id="btn-center" class="btn small">Centralizar</button>
+          <button id="btn-calibrate" class="btn small hidden">Calibrar pontos</button>
+          <button id="btn-save-stops" class="btn small ok hidden">Salvar pontos</button>
+        </div>
+      </div>
+
+      <div id="map"></div>
+
+      <div class="map-legend" aria-label="Legenda do mapa">
+        <span class="legend-item"><span class="swatch bus1"></span><strong>BUS-01</strong> Celular real</span>
+        <span class="legend-item"><span class="swatch bus2"></span><strong>BUS-02</strong> Simulado</span>
+        <span class="legend-item"><span class="swatch bus3"></span><strong>BUS-03</strong> Simulado</span>
+        <span class="legend-item"><span class="swatch gw"></span><strong>Gateways</strong> Borda Norte / Sul</span>
+        <span class="legend-item"><span class="swatch shadow"></span><strong>Zona de sombra</strong> Atenuação sem fio</span>
+      </div>
+    </section>
+
+    <!-- COLUNA DIREITA: VISÃO POR PERFIL -->
+    <section class="stack">
+      <!-- ABA 1: PASSAGEIRO -->
+      <div id="panel-passageiro" class="stack">
+        <div class="card">
+          <h2>Veículos em circulação e previsão (ETA)</h2>
+          <div id="passenger-vehicles" class="muted-note">Aguardando telemetria...</div>
+        </div>
+        <div class="card">
+          <h2>Alertas e ocorrências</h2>
+          <div id="passenger-events" class="events-list"></div>
+        </div>
+      </div>
+
+      <!-- ABA 2: GESTOR E MÉTRICAS (FASE 3) -->
+      <div id="panel-gestor" class="stack hidden">
+        <div class="card">
+          <h2>Nó celular real (BUS-01 via Wi-Fi)</h2>
+          <div class="lan-banner">
+            <div>Status: <strong id="mobile-conn-status">Desconectado</strong> (<span id="mobile-mode">—</span>)</div>
+            <div>Buffer local: <strong id="mobile-buf">0</strong> • Filtrados na origem: <strong id="mobile-sup">0</strong></div>
+            <div class="lan-banner-hint">Abrir no navegador do celular conectado à mesma rede Wi-Fi:</div>
+            <code id="lan-url">http://127.0.0.1:8000/mobile</code>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Métricas de validação (Fase 3)</h2>
+          <div class="kpi-grid">
+            <div class="kpi">
+              <div class="label">Taxa de entrega (PDR)</div>
+              <div class="value" id="m-pdr">100%</div>
+              <div class="sub" id="m-pdr-sub">0 entregues / 0 perdidos</div>
+            </div>
+            <div class="kpi">
+              <div class="label">Redução na borda</div>
+              <div class="value" id="m-red">0%</div>
+              <div class="sub" id="m-red-sub">Filtro orientado a eventos</div>
+            </div>
+            <div class="kpi">
+              <div class="label">Latência crítica</div>
+              <div class="value" id="m-lat">0 ms</div>
+              <div class="sub">Ponta a ponta (N1 → N6)</div>
+            </div>
+            <div class="kpi">
+              <div class="label">Erro médio ETA (MAE)</div>
+              <div class="value" id="m-mae">0 s</div>
+              <div class="sub" id="m-rec-sub">Recuperação pós-falha: 100%</div>
+            </div>
+          </div>
+          <div id="m-db-stats" class="db-stats-line">
+            BD Central (SQLite): 0 telemetrias • 0 eventos • 0 ressincronizados
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Simulação de cenários e falhas</h2>
+          <div class="control-grid">
+            <div class="control-box">
+              <strong>Nível 3 – Gateways de borda (SQLite Store-and-Forward)</strong>
+              <div class="row-flex">
+                <button id="btn-edge-norte" class="btn small ok">Borda Norte: Online</button>
+                <button id="btn-edge-sul" class="btn small ok">Borda Sul: Online</button>
+              </div>
+              <div id="edge-buffers-info" class="control-sub">
+                Buffer Norte: 0 • Buffer Sul: 0
+              </div>
+            </div>
+
+            <div class="control-box">
+              <strong>Nível 2 – Canal sem fio (interferência e sombra)</strong>
+              <div class="row-flex">
+                <label class="muted-note" for="interf-slider">Interferência: <strong id="interf-val">0%</strong></label>
+                <input type="range" id="interf-slider" class="inline-range" min="0" max="75" value="0" />
+                <button id="btn-shadow-toggle" class="btn small">Sombra: ativa</button>
+              </div>
+            </div>
+
+            <div class="control-box">
+              <strong>Nível 1 – Falhas em veículos simulados</strong>
+              <div class="row-flex">
+                <button class="btn small warn" onclick="toggleFault('BUS-02','congestion')">BUS-02 Atraso</button>
+                <button class="btn small danger" onclick="toggleFault('BUS-02','breakdown')">BUS-02 Pane (QoS 1)</button>
+                <button class="btn small" onclick="toggleFault('BUS-03','forced_offline')">BUS-03 Offline (Buffer)</button>
+              </div>
+            </div>
+
+            <div class="control-box">
+              <strong>Downlink – Enviar aviso ao motorista (BUS-01)</strong>
+              <div class="row-flex">
+                <input id="mgr-msg-input" class="inline-input" type="text" placeholder="Ex.: Trânsito lento próximo à Praça Getúlio Vargas" />
+                <button id="btn-send-driver" class="btn small primary">Enviar</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Registro de eventos (CEP)</h2>
+          <div id="manager-events" class="events-list"></div>
+        </div>
+      </div>
+
+      <!-- ABA 3: MOTORISTA (ALTO CONTRASTE / NÃO INTRUSIVA) -->
+      <div id="panel-motorista" class="stack hidden">
+        <div class="driver-screen">
+          <div class="driver-kicker">Painel do motorista • BUS-01</div>
+          <div class="driver-speed" id="drv-speed">0 km/h</div>
+          <div id="drv-next" class="driver-next">Próximo ponto: —</div>
+
+          <div id="drv-alert" class="driver-alert-box">
+            Operação normal. Nenhum aviso pendente.
+          </div>
+
+          <button id="btn-drv-panic" class="driver-big-btn">
+            Sinalizar ocorrência / indisponibilidade (QoS 1)
+          </button>
+          <p class="driver-footnote">
+            Exibição simplificada de alto contraste (RNF6.2) para evitar distrações na condução.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

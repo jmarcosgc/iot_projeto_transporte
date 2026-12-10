@@ -1,0 +1,853 @@
+/* Protótipo IoT – Transporte Interno (IFNMG Januária)
+   Estilo minimalista utilitário (inspirado em apps de mobilidade e mapas) */
+
+:root {
+  --bg: #f7f7f5;
+  --surface: #ffffff;
+  --surface-subtle: #fafaf9;
+  --ink: #18181b;
+  --muted: #636369;
+  --border: #e4e4e7;
+  --border-strong: #d4d4d8;
+
+  /* Acento contido: grafite nas ações + verde institucional sutil (IFNMG) */
+  --primary: #18181b;
+  --primary-hover: #2f2f35;
+  --brand: #1b5e36;
+
+  /* Cores de linha / frota */
+  --bus-01: #b45309;
+  --bus-02: #2563eb;
+  --bus-03: #1b5e36;
+  --gw-color: #3f3f46;
+
+  /* Estados semânticos sóbrios */
+  --ok: #166534;
+  --ok-bg: #f0fdf4;
+  --ok-border: #bbf7d0;
+
+  --warn: #9a5b13;
+  --warn-bg: #fffbeb;
+  --warn-border: #fde68a;
+
+  --danger: #b42318;
+  --danger-bg: #fef3f2;
+  --danger-border: #fecdca;
+
+  --info: #1e40af;
+  --info-bg: #f5f7ff;
+  --info-border: #dbe2fe;
+
+  --radius: 6px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Cabeçalho limpo estilo aplicativo real */
+header.topbar {
+  background: var(--surface);
+  color: var(--ink);
+  border-top: 3px solid var(--brand);
+  border-bottom: 1px solid var(--border);
+  padding: 0 20px;
+  min-height: 58px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+
+.brand {
+  padding: 10px 0;
+}
+
+.brand h1 {
+  font-size: 0.96rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.brand small {
+  color: var(--muted);
+  font-size: 0.76rem;
+  display: block;
+  margin-top: 1px;
+}
+
+/* Abas com indicador inferior */
+.tabs {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.tab-btn {
+  display: inline-flex;
+  align-items: center;
+  background: transparent;
+  color: var(--muted);
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: 16px 12px 14px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.tab-btn:hover {
+  color: var(--ink);
+}
+
+.tab-btn.active {
+  color: var(--ink);
+  font-weight: 600;
+  border-bottom-color: var(--brand);
+}
+
+.tab-link-ext {
+  margin-left: 6px;
+  color: var(--brand);
+}
+
+/* Indicador de conexão discreto */
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 500;
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #a1a1aa;
+  display: inline-block;
+  flex-shrink: 0;
+}
+.dot.online { background: #16a34a; }
+.dot.offline { background: #dc2626; }
+
+/* Grade principal */
+main.layout {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: 16px;
+  padding: 16px 20px;
+  max-width: 1540px;
+  margin: 0 auto;
+}
+
+@media (max-width: 1024px) {
+  main.layout {
+    grid-template-columns: 1fr;
+    padding: 12px;
+  }
+  .tab-btn {
+    padding: 10px 8px;
+  }
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Cards planos com linha fina */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+}
+
+.card h2 {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--ink);
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid #f0f0ee;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.card h3 {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--muted);
+  margin: 12px 0 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.muted-note {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.calib-hint {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.76rem;
+  color: var(--danger);
+  font-weight: 500;
+}
+
+/* Mapa e legenda técnica (sem emojis) */
+#map {
+  width: 100%;
+  height: 560px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  z-index: 1;
+}
+
+.map-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.map-toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.map-legend {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid #f0f0ee;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend-item strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.swatch {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.swatch.bus1 { background: var(--bus-01); }
+.swatch.bus2 { background: var(--bus-02); }
+.swatch.bus3 { background: var(--bus-03); }
+
+.swatch.gw {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  background: var(--gw-color);
+}
+
+.swatch.shadow {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: rgba(180, 35, 24, 0.14);
+  border: 1.5px dashed var(--danger);
+}
+
+/* Marcadores customizados do Leaflet (limpos e legíveis) */
+.map-bus-marker {
+  color: #ffffff;
+  padding: 2px 7px;
+  border-radius: 4px;
+  border: 1.5px solid #ffffff;
+  font-family: inherit;
+  font-weight: 600;
+  font-size: 11px;
+  letter-spacing: 0.01em;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.map-stop-marker {
+  background: #18181b;
+  color: #ffffff;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9.5px;
+  font-weight: 600;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.32);
+}
+
+.map-gw-marker {
+  background: rgba(24, 24, 27, 0.88);
+  color: #f4f4f5;
+  padding: 2px 6px;
+  border-radius: 3px;
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+}
+
+.map-gw-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #22c55e;
+  display: inline-block;
+}
+
+.leaflet-popup-content-wrapper {
+  border-radius: 6px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
+  font-family: inherit;
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+/* Botões sóbrios */
+.btn {
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink);
+  padding: 6px 12px;
+  border-radius: var(--radius);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.12s, border-color 0.12s;
+}
+
+.btn:hover {
+  background: #f4f4f5;
+  border-color: #a1a1aa;
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 1px;
+}
+
+.btn.primary {
+  background: var(--primary);
+  color: #ffffff;
+  border-color: var(--primary);
+}
+.btn.primary:hover {
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
+}
+
+.btn.ok {
+  background: var(--ok-bg);
+  color: var(--ok);
+  border-color: var(--ok-border);
+}
+.btn.ok:hover {
+  background: #dcfce7;
+}
+
+.btn.warn {
+  background: var(--warn-bg);
+  color: var(--warn);
+  border-color: var(--warn-border);
+}
+.btn.warn:hover {
+  background: #fef3c7;
+}
+
+.btn.danger {
+  background: var(--danger-bg);
+  color: var(--danger);
+  border-color: var(--danger-border);
+}
+.btn.danger:hover {
+  background: #fee4e2;
+}
+
+.btn.small {
+  padding: 5px 10px;
+  font-size: 0.77rem;
+}
+
+.btn-block { width: 100%; }
+.btn-grow { flex: 1; }
+
+/* Métricas estilo tabela limpa */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--border);
+  gap: 1px;
+}
+
+.kpi {
+  background: var(--surface);
+  padding: 11px 12px;
+}
+
+.kpi .label {
+  font-size: 0.72rem;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.kpi .value {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--ink);
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.kpi .sub {
+  font-size: 0.73rem;
+  color: var(--muted);
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.db-stats-line {
+  margin-top: 10px;
+  font-size: 0.76rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Lista de veículos */
+.vehicle-item {
+  border: 1px solid var(--border);
+  border-left-width: 3px;
+  border-radius: var(--radius);
+  padding: 11px 12px;
+  margin-bottom: 8px;
+  background: var(--surface);
+  font-variant-numeric: tabular-nums;
+}
+
+.vehicle-item:last-child {
+  margin-bottom: 0;
+}
+
+.vehicle-item.stale {
+  background: var(--danger-bg);
+  border-color: var(--danger-border);
+}
+
+.vehicle-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+}
+
+.vehicle-meta {
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-top: 3px;
+}
+
+/* Badges discretos */
+.badge {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  border: 1px solid transparent;
+}
+
+.badge.info {
+  background: var(--info-bg);
+  color: var(--info);
+  border-color: var(--info-border);
+}
+.badge.operacional {
+  background: var(--warn-bg);
+  color: var(--warn);
+  border-color: var(--warn-border);
+}
+.badge.emergencial {
+  background: var(--danger-bg);
+  color: var(--danger);
+  border-color: var(--danger-border);
+}
+.badge.ok {
+  background: var(--ok-bg);
+  color: var(--ok);
+  border-color: var(--ok-border);
+}
+
+/* Previsões de chegada (ETA) */
+.eta-list {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #f0f0ee;
+}
+
+.eta-chip {
+  background: var(--surface-subtle);
+  border: 1px solid #ededeb;
+  border-radius: 4px;
+  padding: 4px 8px;
+  font-size: 0.76rem;
+  color: var(--ink);
+  display: flex;
+  justify-content: space-between;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Feed de eventos minimalista */
+.events-list {
+  max-height: 280px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.event-empty {
+  padding: 12px;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.event-row {
+  padding: 9px 11px;
+  font-size: 0.8rem;
+  background: var(--surface);
+  border-bottom: 1px solid #f0f0ee;
+  border-left: 3px solid transparent;
+}
+
+.event-row:last-child {
+  border-bottom: none;
+}
+
+.event-row-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 3px;
+}
+
+.event-time {
+  font-size: 0.74rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.event-row.EMERGENCIAL {
+  border-left-color: var(--danger);
+  background: #fffafa;
+}
+.event-row.OPERACIONAL {
+  border-left-color: #d97706;
+  background: #fffdf5;
+}
+.event-row.INFORMATIVO {
+  border-left-color: var(--border-strong);
+}
+
+/* Controles de simulação */
+.control-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.control-box {
+  padding: 11px 0;
+  border-bottom: 1px solid #f0f0ee;
+  font-size: 0.82rem;
+}
+
+.control-box:first-child { padding-top: 0; }
+.control-box:last-child { border-bottom: none; padding-bottom: 0; }
+
+.control-sub {
+  margin-top: 6px;
+  font-size: 0.75rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.row-flex {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin-top: 7px;
+}
+
+.inline-input {
+  flex: 1;
+  min-width: 160px;
+  padding: 6px 9px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  font-family: inherit;
+  font-size: 0.82rem;
+  color: var(--ink);
+  background: var(--surface);
+}
+
+.inline-input:focus {
+  outline: 2px solid var(--brand);
+  outline-offset: -1px;
+}
+
+.inline-range {
+  flex: 1;
+  min-width: 90px;
+}
+
+input[type="range"] {
+  accent-color: var(--brand);
+}
+
+/* Endereço LAN do celular */
+.lan-banner {
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 11px 12px;
+  font-size: 0.81rem;
+  color: var(--ink);
+}
+
+.lan-banner-hint {
+  margin-top: 6px;
+  color: var(--muted);
+}
+
+.lan-banner code {
+  display: block;
+  margin-top: 4px;
+  padding: 7px 10px;
+  background: #f1f1ef;
+  border: 1px solid var(--border);
+  color: var(--ink);
+  border-radius: 4px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.82rem;
+  word-break: break-all;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* Interface Motorista (estilo painel automotivo) */
+.driver-screen {
+  background: #121214;
+  color: #fafafa;
+  border-radius: var(--radius);
+  padding: 24px 20px;
+  text-align: center;
+  border: 1px solid #27272a;
+}
+
+.driver-kicker {
+  font-size: 0.76rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #a1a1aa;
+}
+
+.driver-speed {
+  font-size: 3.4rem;
+  font-weight: 700;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  margin: 8px 0 4px;
+}
+
+.driver-next {
+  font-size: 0.94rem;
+  color: #d4d4d8;
+}
+
+.driver-alert-box {
+  margin: 18px 0;
+  padding: 16px;
+  border-radius: var(--radius);
+  font-size: 0.96rem;
+  font-weight: 500;
+  background: #1c1c1f;
+  border: 1px solid #2e2e33;
+  color: #e4e4e7;
+}
+
+.driver-alert-box.urgent {
+  background: #451010;
+  border-color: #b42318;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.driver-big-btn {
+  width: 100%;
+  padding: 15px 16px;
+  font-family: inherit;
+  font-size: 0.94rem;
+  font-weight: 600;
+  border-radius: var(--radius);
+  border: 1px solid #991b1b;
+  background: #b42318;
+  color: #ffffff;
+  cursor: pointer;
+}
+.driver-big-btn:hover {
+  background: #991b1b;
+}
+
+.driver-footnote {
+  margin-top: 12px;
+  font-size: 0.75rem;
+  color: #a1a1aa;
+}
+
+/* Página do Celular Real (/mobile) */
+.mobile-container {
+  max-width: 500px;
+  margin: 0 auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.mobile-alert {
+  background: var(--danger);
+  color: #ffffff;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.form-row {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 10px;
+}
+
+.form-row label {
+  font-size: 0.82rem;
+  color: var(--ink);
+}
+
+.form-row input,
+.form-row select {
+  padding: 8px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  font-family: inherit;
+  font-size: 0.86rem;
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.form-row input:focus,
+.form-row select:focus {
+  outline: 2px solid var(--brand);
+  outline-offset: -1px;
+}
+
+.check-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.83rem;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.telemetry-list {
+  font-size: 0.81rem;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.telemetry-list strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.spacer-top {
+  margin-top: 10px;
+}

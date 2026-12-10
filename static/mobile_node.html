@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Nó Móvel BUS-01 – Januária (MG)</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>Nó Móvel – BUS-01</h1>
+      <small>Nível 1 (Sensor/Atuador) • Enlace Wi-Fi real</small>
+    </div>
+    <div class="status-pill">
+      <span id="mob-dot" class="dot"></span>
+      <span id="mob-ws-text">Conectando...</span>
+    </div>
+  </header>
+
+  <div class="mobile-container">
+    <div id="mob-downlink-alert" class="mobile-alert hidden"></div>
+
+    <div class="card">
+      <h2>Operação do nó (Nível 1)</h2>
+      <div class="form-row">
+        <label for="op-mode"><strong>Fonte de localização</strong></label>
+        <select id="op-mode">
+          <option value="CLASSROOM">Modo sala de aula (rota urbana Januária)</option>
+          <option value="GPS_REAL">GPS real do celular (requer HTTPS / área aberta)</option>
+        </select>
+      </div>
+      <p id="gps-note" class="muted-note">
+        No modo sala de aula, o celular transmite pacotes reais via Wi-Fi percorrendo a rota urbana de Januária – MG.
+      </p>
+
+      <div id="classroom-controls" class="spacer-top">
+        <div class="form-row">
+          <label for="speed-slider">Velocidade: <strong id="speed-lbl">22 km/h</strong></label>
+          <input type="range" id="speed-slider" min="0" max="40" value="22" />
+        </div>
+        <div class="row-flex">
+          <button id="btn-start-stop" class="btn primary btn-grow">Iniciar percurso</button>
+          <button id="btn-next-stop" class="btn btn-grow">Próximo ponto</button>
+        </div>
+        <div class="row-flex">
+          <button id="btn-sim-jam" class="btn warn btn-grow">Simular atraso (5 km/h)</button>
+          <button id="btn-sim-stop" class="btn btn-grow">Parar no local</button>
+        </div>
+      </div>
+
+      <div id="gps-controls" class="hidden spacer-top">
+        <button id="btn-gps-toggle" class="btn primary btn-block">Ativar rastreamento GPS real</button>
+        <div id="gps-status" class="muted-note spacer-top">GPS inativo.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Inteligência local e buffer</h2>
+      <label class="check-label">
+        <input type="checkbox" id="chk-local-filter" checked />
+        Suprimir envios repetidos quando parado
+      </label>
+
+      <div class="row-flex spacer-top">
+        <button id="btn-offline-sim" class="btn warn btn-grow">Simular sombra (Offline)</button>
+        <button id="btn-panic-mobile" class="btn danger btn-grow">Emergência / Pane (QoS 1)</button>
+      </div>
+
+      <div class="kpi-grid spacer-top">
+        <div class="kpi">
+          <div class="label">Buffer local (Flash)</div>
+          <div class="value" id="mob-buf-count">0</div>
+          <div class="sub">Pacotes retidos offline</div>
+        </div>
+        <div class="kpi">
+          <div class="label">Economia local</div>
+          <div class="value" id="mob-sup-count">0</div>
+          <div class="sub">Envios suprimidos</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Telemetria e enlace</h2>
+      <div class="telemetry-list">
+        <div>Coordenada: <strong id="mob-coord">—</strong></div>
+        <div>Gateway: <strong id="mob-gw">—</strong> • RSSI: <strong id="mob-rssi">—</strong></div>
+        <div>Enviados: <strong id="mob-sent">0</strong> • Confirmados (ACK): <strong id="mob-ack">0</strong></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/mobile_node.js"></script>
+</body>
+</html>
