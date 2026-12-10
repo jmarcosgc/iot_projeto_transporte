@@ -1,4 +1,4 @@
-# Protótipo Híbrido IoT – Transporte Interno Universitário (IFNMG – Campus Januária)
+# Protótipo Híbrido IoT – Transporte Interno Universitário
 
 Protótipo acadêmico funcional implementando os **6 níveis do Modelo de Referência Aberto para IoT (IoT-OSRM)** da Metodologia das 3 Fases (TPM / TpM-Pro), adaptado para execução em um único notebook + 1 smartphone real via Wi-Fi.
 
@@ -6,7 +6,7 @@ Protótipo acadêmico funcional implementando os **6 níveis do Modelo de Refer�
 
 - **Nível 1 – Sensor / Atuador:**
   - `BUS-01`: **Celular real** acessando `/mobile` via Wi-Fi (suporta GPS real ou Modo Sala de Aula + filtragem local de movimento + *ring buffer* em `localStorage` + atuação local por alerta visual/vibração/bipe).
-  - `BUS-02` e `BUS-03`: agentes virtuais em Python (`app/simulator.py`) percorrendo a rota do IFNMG Januária.
+  - `BUS-02` e `BUS-03`: agentes virtuais em Python (`app/simulator.py`) percorrendo a rota.
 - **Nível 2 – Conectividade (`app/channel_sim.py`):** emulador de canal sem fio híbrido (LoRaWAN AU915 + Wi-Fi 802.11) com atenuação por distância, zona de sombra no campus, interferência ajustável, QoS 0/QoS 1 e cálculo de PDR.
 - **Nível 3 – Borda (`app/edge_gateway.py`):** dois nós de borda independentes (`BORDA-NORTE` e `BORDA-SUL`) com validação de token, *geofencing* de chegada/saída nos pontos, supressão de pacotes redundantes e banco **SQLite local** para *Store-and-Forward* offline.
 - **Nível 4 – Armazenamento / BD (`app/database.py`):** estado operacional atual em memória (papel do Redis com TTL) + banco **SQLite central** (`data/central.db`) com tabelas normalizadas e inserção idempotente sem dados pessoais (LGPD).
@@ -80,6 +80,3 @@ cloudflared tunnel --url http://localhost:8000
    - No celular, clique em **Simular Zona de Sombra (Offline)** -> o buffer local acumula pacotes e o Passageiro vê `DADO DESATUALIZADO` -> clique em **Reconectar e Ressincronizar** para ver o descarregamento sem perda.
    - No Gestor, clique em **Borda Norte: ONLINE** para derrubá-la -> acompanhe o **Buffer SQLite Norte** crescer -> religue e veja o evento `BORDA_RESSINCRONIZADA`.
 4. **Cenário 4 – Parada Não Programada / Emergência (QoS 1):** acione **Emergência / Pane (QoS 1)** no celular e envie uma mensagem de resposta da Gestão para o celular (demonstrando o downlink + vibração/alerta local).
-# iot_projeto_transporte
-# iot_projeto_transporte
-# iot_projeto_transporte
