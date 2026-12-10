@@ -82,3 +82,4 @@ cloudflared tunnel --url http://localhost:8000
 4. **Cenário 4 – Parada Não Programada / Emergência (QoS 1):** acione **Emergência / Pane (QoS 1)** no celular e envie uma mensagem de resposta da Gestão para o celular (demonstrando o downlink + vibração/alerta local).
 # iot_projeto_transporte
 # iot_projeto_transporte
+# iot_projeto_transporte
