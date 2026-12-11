@@ -1,0 +1,66 @@
+[
+  {
+    "id": "P1",
+    "nome": "P1 – Praça Getúlio Vargas (Centro)",
+    "lat": -15.488857,
+    "lon": -44.362021,
+    "setor": "BORDA-SUL",
+    "geofence_radius_m": 38
+  },
+  {
+    "id": "P2",
+    "nome": "P2 – Cais do Rio São Francisco",
+    "lat": -15.491008,
+    "lon": -44.360519,
+    "setor": "BORDA-SUL",
+    "geofence_radius_m": 38
+  },
+  {
+    "id": "P3",
+    "nome": "P3 – Terminal Rodoviário",
+    "lat": -15.493779,
+    "lon": -44.363394,
+    "setor": "BORDA-SUL",
+    "geofence_radius_m": 40
+  },
+  {
+    "id": "P4",
+    "nome": "P4 – Hospital Municipal",
+    "lat": -15.492207,
+    "lon": -44.366226,
+    "setor": "BORDA-SUL",
+    "geofence_radius_m": 38
+  },
+  {
+    "id": "P5",
+    "nome": "P5 – Av. Cônego Ramiro Leite",
+    "lat": -15.488661,
+    "lon": -44.369102,
+    "setor": "BORDA-NORTE",
+    "geofence_radius_m": 38
+  },
+  {
+    "id": "P6",
+    "nome": "P6 – Bairro São Vicente",
+    "lat": -15.485693,
+    "lon": -44.36511,
+    "setor": "BORDA-NORTE",
+    "geofence_radius_m": 38
+  },
+  {
+    "id": "P7",
+    "nome": "P7 – Av. Marechal Deodoro (Norte)",
+    "lat": -15.483274,
+    "lon": -44.361312,
+    "setor": "BORDA-NORTE",
+    "geofence_radius_m": 38
+  },
+  {
+    "id": "P8",
+    "nome": "P8 – Praça da Matriz / Comércio",
+    "lat": -15.486624,
+    "lon": -44.359231,
+    "setor": "BORDA-NORTE",
+    "geofence_radius_m": 38
+  }
+]

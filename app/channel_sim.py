@@ -13,7 +13,9 @@ from .config import EDGE_GATEWAYS, SHADOW_ZONES, haversine_m
 
 
 class WirelessChannelSimulator:
-    def __init__(self):
+    def __init__(self, gateways=None, shadow_zones=None):
+        self.gateways = gateways if gateways is not None else EDGE_GATEWAYS
+        self.shadow_zones = shadow_zones if shadow_zones is not None else SHADOW_ZONES
         self.interference_level: float = 0.0  # 0.0 a 0.8 (controlável pelo gestor)
         self.shadow_zones_enabled: bool = True
 
@@ -23,10 +25,14 @@ class WirelessChannelSimulator:
         self.total_tx_dropped: int = 0
         self.qos1_retries: int = 0
 
+    def update_infrastructure(self, gateways, shadow_zones) -> None:
+        self.gateways = gateways
+        self.shadow_zones = shadow_zones
+
     def select_edge_gateway(self, lat: float, lon: float) -> Tuple[str, float]:
         best_id = "BORDA-NORTE"
         best_dist = float("inf")
-        for gw_id, gw in EDGE_GATEWAYS.items():
+        for gw_id, gw in self.gateways.items():
             d = haversine_m(lat, lon, gw["lat"], gw["lon"])
             if d < best_dist:
                 best_dist = d
@@ -36,7 +42,7 @@ class WirelessChannelSimulator:
     def _in_shadow_zone(self, lat: float, lon: float) -> Tuple[bool, float]:
         if not self.shadow_zones_enabled:
             return False, 0.0
-        for z in SHADOW_ZONES:
+        for z in self.shadow_zones:
             if haversine_m(lat, lon, z["lat"], z["lon"]) <= z["radius_m"]:
                 return True, z["loss_rate"]
         return False, 0.0

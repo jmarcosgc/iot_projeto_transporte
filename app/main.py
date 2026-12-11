@@ -26,6 +26,7 @@ from .config import (
     DEFAULT_VEHICLES,
     EDGE_GATEWAYS,
     SHADOW_ZONES,
+    compute_dynamic_layout,
     load_stops,
     save_stops,
 )
@@ -53,10 +54,11 @@ def get_local_ip() -> str:
 class IoTOrchestrator:
     def __init__(self):
         self.stops = load_stops()
+        self.campus_center, self.gateways, self.shadow_zones = compute_dynamic_layout(self.stops)
         self.storage = CentralStorage()
         self.storage.sync_stops(self.stops)
 
-        self.channel = WirelessChannelSimulator()
+        self.channel = WirelessChannelSimulator(self.gateways, self.shadow_zones)
         self.edges: Dict[str, EdgeGatewayNode] = {
             gw_id: EdgeGatewayNode(gw_id, self.stops, lambda: self.storage.rules)
             for gw_id in EDGE_GATEWAYS
@@ -214,10 +216,10 @@ class IoTOrchestrator:
         return {
             "type": "SNAPSHOT",
             "timestamp_utc": utc_now_iso(),
-            "campus_center": CAMPUS_CENTER,
+            "campus_center": self.campus_center,
             "stops": self.stops,
-            "gateways": EDGE_GATEWAYS,
-            "shadow_zones": SHADOW_ZONES,
+            "gateways": self.gateways,
+            "shadow_zones": self.shadow_zones,
             "vehicles_meta": DEFAULT_VEHICLES,
             "vehicles": self.storage.get_live_states(),
             "events": self.storage.get_recent_events(35),
@@ -418,6 +420,8 @@ async def update_stops(stops: List[Dict[str, Any]]):
         return JSONResponse({"error": "Mínimo de 3 pontos necessários"}, status_code=400)
     save_stops(stops)
     orch.stops = stops
+    orch.campus_center, orch.gateways, orch.shadow_zones = compute_dynamic_layout(stops)
+    orch.channel.update_infrastructure(orch.gateways, orch.shadow_zones)
     orch.storage.sync_stops(stops)
     orch.analytics.update_stops(stops)
     for e in orch.edges.values():
@@ -431,7 +435,7 @@ async def update_stops(stops: List[Dict[str, Any]]):
                 "type": "INIT_CONFIG",
                 "vehicle_id": vid,
                 "stops": stops,
-                "campus_center": CAMPUS_CENTER,
+                "campus_center": orch.campus_center,
             },
         )
     await orch.push_full_snapshot()
@@ -489,7 +493,7 @@ async def ws_mobile_node(websocket: WebSocket, vehicle_id: str):
                 "type": "INIT_CONFIG",
                 "vehicle_id": vehicle_id,
                 "stops": orch.stops,
-                "campus_center": CAMPUS_CENTER,
+                "campus_center": orch.campus_center,
             },
             ensure_ascii=False,
         )

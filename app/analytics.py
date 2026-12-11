@@ -20,6 +20,8 @@ class AnalyticsEngine:
 
         self.ema_speed_kmh: Dict[str, float] = {}
         self.last_valid_pos: Dict[str, Dict[str, Any]] = {}
+        self.latest_live_epoch: Dict[str, float] = {}
+        self.gnss_reject_streak: Dict[str, int] = {}
         self.stopped_outside_since: Dict[str, Optional[float]] = {}
         self.last_alert_epoch: Dict[Tuple[str, str], float] = {}
 
@@ -33,6 +35,11 @@ class AnalyticsEngine:
 
     def update_stops(self, stops: List[Dict[str, Any]]) -> None:
         self.stops = stops
+        self.last_valid_pos.clear()
+        self.latest_live_epoch.clear()
+        self.gnss_reject_streak.clear()
+        self.pending_eta_predictions.clear()
+        self.stopped_outside_since.clear()
 
     def _can_emit_alert(self, vid: str, tipo: str, cooldown_seg: float = 18.0) -> bool:
         now = time.time()
@@ -114,24 +121,32 @@ class AnalyticsEngine:
         now = time.time()
         rules = self.storage.rules
 
+        is_resync = bool(telemetry.get("ressincronizado"))
+        pkt_epoch = float(telemetry.get("origin_epoch", now))
+
         # 1) Filtro de ruído / salto impossível de GNSS (RF5.5)
-        # Eventos críticos (QoS 1 / evento_direto), ressincronizações e saltos manuais no modo aula não são descartados
         prev = self.last_valid_pos.get(vid)
         bypass_gnss_filter = (
-            bool(telemetry.get("ressincronizado"))
+            is_resync
             or bool(telemetry.get("evento_direto"))
             or bool(telemetry.get("salto_manual"))
             or int(telemetry.get("qos", 0)) == 1
         )
         if prev is not None and not bypass_gnss_filter:
-            dt = max(0.2, now - prev["epoch"])
+            dt = max(0.2, pkt_epoch - prev["epoch"])
             dist_jump = haversine_m(lat, lon, prev["lat"], prev["lon"])
             implied_kmh = (dist_jump / dt) * 3.6
             if implied_kmh > rules.get("vel_max_valida_kmh", 65.0) and dist_jump > 80.0:
-                self.gnss_noise_filtered += 1
-                return {"filtered_gnss_noise": True, "new_events": []}
+                streak = self.gnss_reject_streak.get(vid, 0) + 1
+                self.gnss_reject_streak[vid] = streak
+                # Re-ancora se vierem 3 leituras seguidas na nova posição (ex.: mudança de rota)
+                if streak < 3:
+                    self.gnss_noise_filtered += 1
+                    return {"filtered_gnss_noise": True, "new_events": []}
 
-        self.last_valid_pos[vid] = {"lat": lat, "lon": lon, "epoch": now}
+        self.gnss_reject_streak[vid] = 0
+        if not is_resync:
+            self.last_valid_pos[vid] = {"lat": lat, "lon": lon, "epoch": pkt_epoch}
 
         # 2) Persistência histórica idempotente (Nível 4)
         inserted = self.storage.save_telemetry(telemetry)
@@ -220,7 +235,13 @@ class AnalyticsEngine:
         else:
             self.stopped_outside_since[vid] = None
 
-        # 5) Cálculo dinâmico de ETA e atualização do estado em memória (Nível 4)
+        # 5) Só atualiza posição AO VIVO no mapa se o pacote for mais recente que o atual
+        # (evita que pacotes ressincronizados do buffer façam o ônibus andar para trás!)
+        latest_ep = self.latest_live_epoch.get(vid, 0.0)
+        if is_resync and pkt_epoch < latest_ep:
+            return {"filtered_gnss_noise": False, "new_events": generated_events, "live_state": None}
+
+        self.latest_live_epoch[vid] = max(latest_ep, pkt_epoch)
         etas = self._compute_etas(vid, lat, lon, vel)
         live_state = {
             "id": vid,

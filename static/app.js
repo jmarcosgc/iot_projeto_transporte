@@ -124,6 +124,8 @@ function renderStaticLayers(snap) {
       gatewayMarkers[gw.id] = L.marker([gw.lat, gw.lon], { icon: makeGatewayIcon(gw.id) })
         .addTo(map)
         .bindPopup(`<strong>${gw.nome}</strong><br>Gateway de Borda (Nível 3)`);
+    } else {
+      gatewayMarkers[gw.id].setLatLng([gw.lat, gw.lon]);
     }
   });
 
@@ -139,6 +141,10 @@ function renderStaticLayers(snap) {
       })
         .addTo(map)
         .bindPopup(`<strong>${z.nome}</strong><br>Perda simulada: ${Math.round(z.loss_rate * 100)}%`);
+    } else {
+      shadowCircles[z.id].setLatLng([z.lat, z.lon]);
+      shadowCircles[z.id].setRadius(z.radius_m);
+      shadowCircles[z.id].setPopupContent(`<strong>${z.nome}</strong><br>Perda simulada: ${Math.round(z.loss_rate * 100)}%`);
     }
   });
 }
